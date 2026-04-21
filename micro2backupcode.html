@@ -1,0 +1,1901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" href="images/logo.png">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Music Playlist Manager</title>
+
+<style>
+  * {
+  box-sizing: border-box;
+}
+:root {
+  --primary-text: #31393C;
+  --bg-main: #0F1115;
+  --bg-secondary: #151821;
+  --bg-card: #1B1F2A;
+  --bg-hover: #222737;
+
+  --accent: #4FD1C5;
+  --accent-hover: #38B2AC;
+  --accent-glow: rgba(79, 209, 197, 0.15);
+
+  --text-main: #E6EAF2;
+  --text-secondary: #9AA4B2;
+  --text-muted: #6B7280;
+
+  --border: #2A2F3A;
+}
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #F7F7F7; /* soft white background */
+  color: #111;
+}
+#searchInput {
+  outline: none;
+  transition: 0.2s ease;
+}
+
+#searchInput:focus {
+  box-shadow: 0 0 10px #8a2be2;
+}
+
+.left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 20px;
+}
+
+#cover {
+  width: 50px;
+  height: 50px;
+  border-radius: 6px;
+}
+
+/* Layout */
+.app {
+  display: flex;
+  height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+  
+  width: 80px;
+  background: #000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px;
+}
+
+.sidebar div {
+  margin: 15px 0;
+  cursor: pointer;
+}
+
+/* Main */
+.main {
+  flex: 1;
+  margin-left: 70px;
+  padding: 20px;
+  background: #FFFFFF; /* pure white */
+  overflow-y: auto;
+}
+
+/* Topbar */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+}
+
+.search {
+  background: #222;
+  padding: 10px;
+  border-radius: 20px;
+  border: none;
+  color: white;
+  width: 250px;
+}
+
+/* Inputs */
+.input-box {
+  margin-top: 20px;
+}
+
+input {
+  padding: 10px;
+  margin: 5px;
+  border-radius: 6px;
+  border: none;
+  background: #111;
+  color: white;
+}
+
+button {
+  padding: 10px;
+  margin: 5px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* Buttons */
+.add-btn { background: #4cc9f0; }
+.shuffle-btn { background: purple; color: white; }
+.song-info {
+  cursor: pointer;
+}
+
+.song-info b:not(.liked-song) {
+  color: var(--primary-text);
+}
+
+.play-icon {
+  opacity: 0;
+  margin-left: 10px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+li:hover .play-icon {
+  opacity: 1;
+  color: var(--primary-text);
+}
+
+.active {
+  background: #FAFAFA;
+}
+/* Playlist */
+ul {
+  list-style: none;
+  padding: 0;
+}
+
+li {
+  display: flex;
+  justify-content: space-between;
+  background: #181818;
+  margin: 10px 0;
+  padding: 10px;
+  border-radius: 8px;
+}
+
+.delete-btn {
+  background: red;
+  color: white;
+}
+
+/* Cards */
+.cards {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.card {
+  background: #181818;
+  padding: 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  width: 150px;
+}
+
+.card:hover {
+  background: #282828;
+}
+
+/* Player */
+.player {
+  position: relative; 
+  width: 100%;
+  height: 110px;
+  z-index: 2000;
+
+  width: calc(100% - 70px);
+  background: #121212;
+  border-top: 1px solid #333;
+  padding: 10px 20px;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  transition: 0.3s ease;
+  z-index: 1000;
+}
+
+.player.shifted {
+  width: calc(100% - 70px - 320px);
+}
+
+.left { justify-self: start; }
+
+#nowPlaying {
+  font-weight: 500;
+  font-size: 14px;
+  color: #111;
+}
+
+.artist {
+  font-size: 12px;
+  color: #6B7280;
+}
+.right { justify-self: end; }
+
+.time {
+  font-size: 12px;
+  color: #aaa;
+  margin-top: 5px;
+}
+
+.controls button {
+  font-size: 24px;
+  margin: 0 10px;
+  padding: 10px;
+  border-radius: 10px;
+  transition: 0.2s;
+}
+
+.controls button:hover {
+  background: #282828;
+  transform: scale(1.1);
+}
+
+#playBtn {
+  font-size: 28px;
+  border: 2px solid white;
+  padding: 12px 18px;
+  border-radius: 12px;
+}
+
+#progress {
+  width: 70%;
+  margin-top: 8px;
+}
+
+#nowPlaying {
+  font-weight: bold;
+  color: var(--primary-text);
+}
+
+.controls button {
+  background: none;
+  color: white;
+  font-size: 18px;
+}
+
+
+/* LEFT */
+.left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 25%;
+}
+
+#cover {
+  width: 55px;
+  height: 55px;
+  border-radius: 6px;
+}
+
+/* CENTER */
+.center {
+  justify-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* CONTROLS */
+.top-controls {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.top-controls button {
+  background: none;
+  border: none;
+  font-size: 18px;
+  color: #444;
+  cursor: pointer;
+}
+
+#playBtn {
+  background: #111;
+  color: white;
+  border-radius: 50%;
+  padding: 10px 14px;
+  font-size: 16px;
+}
+#progress {
+  width: 100%;
+  accent-color: #4FD1C5; 
+}
+
+/* PROGRESS */
+.progress-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+#progress {
+  width: 100%;
+}
+
+/* RIGHT */
+.right {
+  width: 25%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.queue-panel {
+  width: 320px;
+  position: fixed;
+  top: 0;
+  right: 0;
+
+  bottom: 110px;              /* stops above player */
+  height: calc(100vh - 110px); 
+
+  background: #FFFFFF;
+  color: #111;
+
+  padding: 20px;
+  overflow-y: auto;
+
+  box-shadow: -10px 0 30px rgba(0,0,0,0.08);
+
+  z-index: 900; /* BELOW player */
+}
+.queue-header {
+  color: #111;
+}
+
+.queue-panel h3 {
+  font-size: 14px;
+  color: #6B7280;
+  margin-bottom: 8px;
+}#qTitle {
+  color: #111;
+  font-weight: 600;
+}
+
+#qArtist {
+  color: #6B7280;
+}
+.queue-panel {
+  transform: translateX(100%);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.queue-panel.active {
+  transform: translateX(0);
+}
+
+.queue-panel h3 {
+  margin-bottom: 10px;
+}
+
+.queue-panel ul {
+  list-style: none;
+  padding: 0;
+}
+
+.queue-panel li {
+  padding: 8px;
+  border-radius: 5px;
+}
+
+.queue-panel li.active {
+  background: #2a2a2a;
+  color: var(--primary-text);
+}
+.sidebar {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 70px;
+  height: 100vh;
+
+  background: #D9D9D9;
+
+  display: flex;
+  flex-direction: column; 
+  align-items: center;
+  justify-content: flex-start;
+
+  padding-top: 20px;
+  gap: 25px;
+
+  border-right: 1px solid #ccc;
+}
+
+.nav-btn {
+  background: none;
+  border: none;
+  color: #333;
+  font-size: 22px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.nav-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.nav-btn:hover,
+.nav-btn.active {
+  color: #000;
+}
+.index {
+  width: 30px;
+  display: inline-block;
+}
+
+
+
+.play-hover {
+  display: none;
+  cursor: pointer;
+  color: var(--primary-text);
+}
+
+
+
+li:hover .play-hover {
+  display: inline;
+}
+li {
+  display: flex;
+  justify-content: space-between;
+  background: #FFFFFF;
+  margin: 10px 0;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #eee;
+}
+.left-part {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+/* index (number/play) */
+.index {
+  width: auto;
+  text-align: center;
+}
+
+.num {
+  display: inline;
+}
+
+.play-hover {
+  display: none;
+  cursor: pointer;
+  color: var(--primary-text);
+}
+
+/* swap */
+li:hover .num {
+  display: none;
+}
+
+li:hover .play-hover {
+  display: inline;
+}
+.play-hover {
+  transition: 0.2s;
+}
+button.active {
+  color: var(--primary-text);
+  transform: scale(1.2);
+}
+
+
+/* Header */
+.queue-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 22px;
+  font-weight: bold;
+  margin-bottom: 25px;
+}
+
+.queue-header button {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.sidebar {
+  z-index: 1000;
+}
+.player {
+  position: fixed;
+  bottom: 0;
+  left: 70px;   /* sidebar space */
+  right: 0;     /* full width initially */
+
+  background: rgba(255,255,255,0.9);
+  backdrop-filter: blur(10px);
+
+  border-top: 1px solid #E5E7EB;
+  padding: 10px 30px;
+
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  align-items: center;
+
+  z-index: 1000;
+  transition: all 0.3s ease;
+}
+.left {
+  justify-self: start;
+  min-width: 0; /* prevents overflow push */
+}
+
+.center {
+  justify-self: center;
+  text-align: center;
+}
+
+.right {
+  justify-self: end;
+}
+#nowPlaying {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 200px;
+}
+.top-controls {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  justify-content: center;
+}
+
+.player.shifted {
+  width: calc(100% - 320px); /* same as queue width */
+}
+.player.shifted {
+  margin-right: 320px;
+}
+/* HEADER */
+.queue-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 22px;
+  font-weight: bold;
+  margin-bottom: 25px;
+}
+
+/* NOW PLAYING */
+.now-card {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.now-card img {
+  width: 65px;
+  height: 65px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+}
+
+#qTitle {
+  font-size: 15px;
+  font-weight: bold;
+  color: #1db954;
+}
+
+#qArtist {
+  font-size: 12px;
+  color: #b3b3b3;
+}
+
+/* NEXT LIST */
+.next-list ul {
+  padding: 0;
+}
+
+.next-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.next-list li:hover {
+  background: rgba(255,255,255,0.08);
+}
+
+.next-list img {
+  width: 45px;
+  height: 45px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+.liked-song {
+  color: #ff4da6;
+  font-weight: bold;
+}
+.actions button {
+  font-size: 14px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #222;
+  color: white;
+}
+
+.actions button:hover {
+  background: #444;
+}
+.modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.7);
+  justify-content: center;
+  align-items: center;
+}
+
+.modal-content {
+  background: #111;
+  padding: 20px;
+  border-radius: 10px;
+  width: 300px;
+}
+
+.modal-content button {
+  width: 100%;
+  margin-top: 10px;
+}
+.playlist-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;   /* FIXES ALIGNMENT */
+  width: 100%;
+  padding: 5px 8px;
+  font-size: 14px;
+}
+.delete-btn {
+  background: #f1f1f1;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  color: #333;
+
+  border-radius: 6px;
+  padding: 6px 8px;
+
+  opacity: 0;
+  transition: all 0.2s ease;
+}
+
+.playlist-item:hover .delete-btn {
+  opacity: 1;
+}
+
+.delete-btn:hover {
+  transform: scale(1.2);
+}
+.actions button {
+  background: none;
+  border: none;
+  color: red;
+  font-size: 16px;
+  cursor: pointer;
+}
+.playlist-item span {
+  cursor: pointer;
+  flex: 1;
+}
+
+.playlist-item:hover {
+  background: rgba(79, 209, 197, 0.08);
+}
+.queue-menu {
+  position: absolute;
+  background: #222;
+  border-radius: 8px;
+  padding: 8px;
+  display: none;
+  flex-direction: column;
+  z-index: 100000;
+  width: 160px;
+  animation: fadeIn 0.15s ease;
+}
+.queue-menu button {
+  background: none;
+  border: none;
+  color: white;
+  padding: 8px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.queue-menu button:hover {
+  background: #333;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+.now-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+/* default */
+.main {
+  transition: margin-right 0.3s ease;
+}
+
+/* when queue opens */
+body.queue-open .main {
+  margin-right: 320px; /* same width as queue */
+}
+.player {
+  transition: width 0.3s ease;
+}
+
+.next-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.material-icons-outlined {
+  font-size: 22px;
+  line-height: 1;
+  display: block;
+}
+
+/* fix button alignment */
+.nav-btn {
+  background: none;
+  border: none;
+  padding-top: 2px;
+  padding-bottom: 2px;
+    padding-right: 10px;
+    padding-left: 10px;
+  cursor: pointer;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nav-btn span {
+  display: inline-block;
+}
+.top-controls button {
+  background: none;
+  border: none;
+  cursor: pointer;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: #6B7280;
+  transition: 0.2s;
+}
+
+.top-controls button:hover {
+  color: #111;
+  transform: scale(1.1);
+}
+#playBtn {
+  background: #111;
+  color: white;
+  border-radius: 50%;
+  padding: 10px;
+}
+
+#playBtn .material-icons-outlined {
+  color: white;
+}
+#volume {
+  accent-color: #4FD1C5;
+}
+.top-controls button.active {
+  color: #111;
+  background: rgba(0,0,0,0.05);
+  border-radius: 50%;
+}
+
+.top-controls button.active .material-icons-outlined {
+  color: #111;
+}
+.liked-playlist-card {
+  background: linear-gradient(135deg, #ec4899, #8b5cf6);
+  color: white;
+  padding: 16px;
+  border-radius: 12px;
+  cursor: pointer;
+  width: 220px;
+  transition: 0.2s;
+}
+
+.liked-playlist-card:hover {
+  transform: scale(1.03);
+}
+.playlist-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  background: linear-gradient(135deg, #ec4899, #8b5cf6);
+
+  color: white;
+  padding: 16px;
+  border-radius: 16px;
+  margin-bottom: 14px;
+
+  cursor: pointer;
+  transition: all 0.25s ease;
+
+  box-shadow: 0 4px 20px rgba(139, 92, 246, 0.3);
+}
+
+.playlist-card:hover {
+  transform: translateY(-3px) scale(1.02);
+
+  box-shadow: 0 8px 30px rgba(139, 92, 246, 0.5);
+}
+#playerCover {
+  width: 55px;
+  height: 55px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+img {
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+.play-hover {
+  opacity: 0;
+}
+
+li:hover .play-hover {
+  opacity: 1;
+}
+.logo {
+  background-image: url("images/logo.png");
+  background-size: cover;
+}
+</style>
+</head>
+
+<body>
+  
+
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+
+<div class="app">
+
+
+  <div class="sidebar">
+
+  <div style="margin-bottom: 20px;">
+    <img src="images/logo.png" 
+         style="width:45px; border-radius:10px;">
+  </div>
+
+  <button onclick="showHome()" class="nav-btn">
+    <span class="material-icons-outlined">home</span>
+  </button>
+
+  <button onclick="showSearch()" class="nav-btn">
+    <span class="material-icons-outlined">search</span>
+  </button>
+
+  <button onclick="showLibrary()" class="nav-btn">
+    <span class="material-icons-outlined">library_music</span>
+  </button>
+
+</div>
+  <!-- Main -->
+  <div class="main">
+
+    <!-- Top -->
+    <div class="topbar">
+      <input type="text" id="searchInput" placeholder="Search..." oninput="filterSongs()">
+      <div>👤 Chirayu & Eshanika</div>
+    </div>
+    <!-- Playlist -->
+    <h2 id="playlistTitle">All Songs</h2>
+    <ul id="playlist"></ul>
+    <div id="librarySection" style="display: none;">
+
+  <!-- Liked Songs -->
+  <div>
+    <h3>Liked Songs</h3>
+    <ul id="likedSongsList"></ul>
+  </div>
+
+  <!-- Playlists -->
+  <div style="margin-top:20px;">
+    <h3>Your Playlists</h3>
+    <div id="playlistContainer"></div>
+  </div>
+
+</div>
+  </div>
+</div>
+
+<div class="player">
+
+  <!-- LEFT -->
+<div class="left">
+
+  <img id="playerCover" src="images/logo.png" />
+
+  <div>
+    <div id="nowPlaying">No song playing</div>
+    <div class="artist">Unknown</div>
+  </div>
+
+</div>
+
+  <!-- CENTER -->
+  <div class="center">
+
+    <div class="top-controls">
+
+  <button id="shuffleBtn" onclick="toggleShuffle()">
+  <span class="material-icons-outlined">shuffle</span>
+</button>
+
+  <button onclick="prevSong()">
+    <span class="material-icons-outlined">skip_previous</span>
+  </button>
+
+  <button id="playBtn" onclick="togglePlay()">
+    <span class="material-icons-outlined">play_arrow</span>
+  </button>
+
+  <button onclick="nextSong()">
+    <span class="material-icons-outlined">skip_next</span>
+  </button>
+
+  <button id="loopBtn" onclick="toggleLoop()">
+  <span class="material-icons-outlined">repeat</span>
+</button>
+
+</div>
+
+    <div class="progress-container">
+      <span id="currentTime">0:00</span>
+
+      <input type="range" id="progress" min="0" max="100" value="0"
+             onchange="seekSong(this.value)">
+
+      <span id="totalTime">0:00</span>
+    </div>
+
+  </div>
+
+  <!-- RIGHT -->
+  <div class="right">
+    <button id="queueBtn" onclick="toggleQueue()">
+  <span class="material-icons-outlined">queue_music</span>
+</button>
+<span class="material-icons-outlined">volume_up</span>
+    <input type="range" min="0" max="1" step="0.1"
+           onchange="setVolume(this.value)">
+  </div>
+
+</div>
+<script>
+let songs = [];
+let currentList = [];
+let playlists = JSON.parse(localStorage.getItem("playlists")) || [];
+let currentPlaylist = null;
+let favorites = JSON.parse(localStorage.getItem("favorites")) || [];
+let queue = [];
+let audio = new Audio();
+let currentIndex = 0;
+let isShuffle = false;
+let loopMode = 0;
+let currentSong = null;
+let selectedSongIndex = null;
+let selectedQueueIndex = null;
+const DEFAULT_COVER = "images/logo.png";
+function getCover(song){
+  if(!song || !song.cover) return "images/logo.png";
+
+  if(song.cover.includes("placeholder")){
+    return "images/logo.png";
+  }
+
+  return song.cover;
+}
+audio.onplay = () => {
+  document.querySelector("#playBtn span").innerText = "pause";
+};
+
+audio.onpause = () => {
+  document.querySelector("#playBtn span").innerText = "play_arrow";
+};
+audio.onended = () => {
+
+  // LOOP ONE
+  if(loopMode === 2){
+    audio.currentTime = 0;
+    audio.play();
+    return;
+  }
+
+  // SHUFFLE
+  if(isShuffle){
+    let randomIndex = Math.floor(Math.random() * songs.length);
+    playSong(randomIndex);
+    return;
+  }
+
+  // USE YOUR QUEUE SYSTEM
+  nextSong();
+};
+function formatTime(sec){
+  let m = Math.floor(sec / 60);
+  let s = Math.floor(sec % 60);
+  return m + ":" + (s < 10 ? "0" + s : s);
+}
+async function loadSongs() {
+  let res = await fetch("http://localhost:3000/songs");
+  let data = await res.json();
+
+  songs = data.map(s => ({
+  ...s,
+  cover: (s.cover && !s.cover.includes("placeholder"))
+    ? s.cover
+    : "images/logo.png"
+}));
+  render();
+}
+function toggleQueue(){
+  let panel = document.getElementById("queuePanel");
+  let player = document.querySelector(".player");
+  panel.classList.toggle("active");
+  // player.classList.toggle("shifted");
+  document.body.classList.toggle("queue-open");
+  renderQueueUI();
+}
+async function addSong(){
+  await fetch("http://localhost:3000/songs", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+  title: "New Song",
+  artist: "You",
+  url: "...",
+  cover: "images/logo.png" 
+})
+  });
+
+  loadSongs();
+  
+}
+async function deleteSong(i){
+  let id = songs[i].id;
+
+  await fetch(`http://localhost:3000/songs/${id}`, {
+    method: "DELETE"
+  });
+
+  loadSongs();
+}
+function deletePlaylist(index, event) {
+  event.stopPropagation(); // 🔥 THIS FIXES THE BUG
+
+  playlists.splice(index, 1);
+  localStorage.setItem("playlists", JSON.stringify(playlists));
+
+  renderLibrary();
+}
+
+
+function render(){
+    currentList = songs;
+  document.getElementById("playlistTitle").innerText = "All Songs";
+  let ul = document.getElementById("playlist");
+  ul.innerHTML = "";
+
+  songs.forEach((s,i)=>{
+    let li = document.createElement("li");
+
+    if(i === currentIndex){
+      li.classList.add("active");
+    }
+
+    li.innerHTML = `
+  <div class="left-part">
+
+  <img src="${getCover(s)}"
+       onerror="this.src='images/logo.png'"
+       style="width:45px;height:45px;border-radius:8px;object-fit:cover;">
+
+  <span class="song-info" onclick="playSong(${i})">
+    <b class="${favorites.includes(s.id) ? 'liked-song' : ''}">
+      ${s.title}
+    </b>
+  </span>
+
+</div>
+
+ <button onclick="handleAddClick(event, ${i})">+</button>
+`;
+
+    ul.appendChild(li);
+  });
+}
+function renderFiltered(list){
+  let ul = document.getElementById("playlist");
+  ul.innerHTML = "";
+
+  list.forEach((s, i)=>{
+
+    let li = document.createElement("li");
+
+    li.innerHTML = `
+      <div class="left-part">
+        <span class="index">
+          <span class="num">${i+1}</span>
+          <span class="play-hover" onclick="event.stopPropagation(); playSong(${i})">▶</span>
+        </span>
+
+        <span class="song-info" onclick="event.stopPropagation(); playSong(${i})">
+          <b class="${favorites.includes(s.id) ? 'liked-song' : ''}">
+            ${s.title}
+          </b>
+        </span>
+      </div>
+
+      <button onclick="handleAddClick(event, ${i})">+</button>
+    `;
+
+    ul.appendChild(li);
+  });
+}
+function renderQueueUI(){
+
+  let current = currentSong;
+
+  document.getElementById("qTitle").innerText = current?.title || "No song";
+  document.getElementById("qArtist").innerText = current?.artist || "Unknown";
+
+  let ul = document.getElementById("queueListUI");
+  ul.innerHTML = "";
+
+  // 1. QUEUE SONGS
+  queue.forEach((s, i)=>{
+
+    let li = document.createElement("li");
+
+    li.innerHTML = `
+      <div style="display:flex; align-items:center; gap:10px;">
+        
+      <img src="${getCover(s)}"
+     onerror="this.src='images/logo.png'"
+             style="width:40px; height:40px; border-radius:6px; object-fit:cover;">
+
+        <div>
+          <div>${s.title}</div>
+          <div style="font-size:12px;color:#aaa">${s.artist}</div>
+        </div>
+
+      </div>
+
+      <button onclick="removeFromQueue(event, ${i})">❌</button>
+    `;
+
+    li.onclick = () => {
+      let index = currentList.findIndex(song => song.id === s.id);
+playSong(index);
+    };
+
+    ul.appendChild(li);
+  });
+
+  // 2. DEFAULT NEXT SONGS
+  for(let i = currentIndex + 1; i < currentList.length; i++){
+  let s = currentList[i];
+
+    // skip if already in queue
+    if(queue.some(q => q.id === s.id)) continue;
+
+    let li = document.createElement("li");
+
+    li.innerHTML = `
+      <div style="display:flex; align-items:center; gap:10px;">
+        
+       <img src="${getCover(s)}"
+     onerror="this.src='images/logo.png'"
+             style="width:40px; height:40px; border-radius:6px; object-fit:cover;">
+
+        <div>
+          <div>${s.title}</div>
+          <div style="font-size:12px;color:#aaa">${s.artist}</div>
+        </div>
+
+      </div>
+
+      <button onclick="openQueueMenu(event, ${i})">⋯</button>
+    `;
+
+    li.onclick = () => {
+      playSong(i);
+    };
+
+    ul.appendChild(li);
+  }
+}
+function renderLibrary(){
+
+  // Liked Songs
+  let likedContainer = document.getElementById("likedSongsList");
+  likedContainer.innerHTML = "";
+
+  let likedSongs = songs.filter(s => favorites.includes(s.id));
+
+  if(likedSongs.length === 0){
+    likedContainer.innerHTML = "<p>No liked songs</p>";
+  } else {
+    if(likedSongs.length === 0){
+  likedContainer.innerHTML = "<p>No liked songs</p>";
+} else {
+  likedContainer.innerHTML = `
+    <div class="liked-playlist-card" onclick="openLikedPlaylist()">
+      <div style="font-size:16px; font-weight:bold;">❤️ Liked Songs</div>
+      <div style="font-size:12px; color:#666;">
+        ${likedSongs.length} songs
+      </div>
+    </div>
+  `;
+}
+  }
+
+  // Playlists
+  let playlistDiv = document.getElementById("playlistContainer");
+  playlistDiv.innerHTML = "";
+
+  if(playlists.length === 0){
+    playlistDiv.innerHTML = "<p>No playlists yet</p>";
+  } else {
+
+  const gradients = [
+    "linear-gradient(135deg, #ec4899, #8b5cf6)",
+    "linear-gradient(135deg, #06b6d4, #3b82f6)",
+    "linear-gradient(135deg, #f59e0b, #ef4444)",
+    "linear-gradient(135deg, #10b981, #14b8a6)",
+    "linear-gradient(135deg, #f43f5e, #8b5cf6)"
+  ];
+
+  playlists.forEach((p, index)=>{
+    let div = document.createElement("div");
+
+    div.className = "playlist-card";
+
+    // apply gradient
+    div.style.background = gradients[index % gradients.length];
+
+    div.innerHTML = `
+      <div onclick="openPlaylist(${index})">
+        <div style="font-weight:600;">🎵 ${p.name}</div>
+        <div style="font-size:12px; opacity:0.8;">
+          ${p.songs.length} songs
+        </div>
+      </div>
+
+      <button onclick="deletePlaylist(${index}, event)" 
+              style="background:none; border:none; color:white; font-size:16px; cursor:pointer;">
+        🗑
+      </button>
+    `;
+
+    playlistDiv.appendChild(div);
+  });
+}
+}
+
+function showHome(){
+  currentPlaylist = null; // ✅ ADD THIS
+
+  document.getElementById("playlistTitle").innerText = "All Songs";
+  document.getElementById("librarySection").style.display = "none";
+  document.getElementById("playlist").style.display = "block";
+
+  render();
+  setActive(0);
+}
+
+function handleAddClick(e, i){
+  e.stopPropagation();
+
+  // OPEN QUEUE PANEL FIRST
+  let panel = document.getElementById("queuePanel");
+
+  if(!panel.classList.contains("active")){
+    toggleQueue();  // opens queue
+  }
+
+  //  THEN OPEN MENU
+  openPlaylistMenu(i);
+}
+function playSong(i){
+  currentIndex = i;
+  currentSong = currentList[i];
+  audio.src = currentList[i].url;
+  audio.play();
+
+  updateUI();
+  renderQueueUI();
+}
+function toggleLoop(){
+  loopMode = (loopMode + 1) % 3;
+
+  let btn = document.getElementById("loopBtn");
+  let icon = btn.querySelector("span");
+
+  if(loopMode === 0){
+    icon.innerText = "repeat";
+    btn.classList.remove("active");
+    audio.loop = false;
+  }
+  else if(loopMode === 1){
+    icon.innerText = "repeat";
+    btn.classList.add("active");
+    audio.loop = false; // loop playlist
+  }
+  else{
+    icon.innerText = "repeat_one";
+    btn.classList.add("active");
+    audio.loop = true; 
+  }
+}
+function toggleShuffle(){
+  isShuffle = !isShuffle;
+
+  let btn = document.getElementById("shuffleBtn");
+  btn.classList.toggle("active", isShuffle);
+
+  if(isShuffle){
+    let randomIndex = Math.floor(Math.random() * songs.length);
+    playSong(randomIndex);
+  }
+}
+function togglePlay(){
+  if(!audio.src){
+    alert("Select a song first!");
+    return;
+  }
+
+  if(audio.paused){
+    audio.play();
+  } else {
+    audio.pause();
+  }
+}
+
+// Next
+function nextSong(){
+
+  // PLAY FROM QUEUE FIRST
+  if(queue.length > 0){
+    let next = queue.shift(); // remove first
+
+    let index = currentList.findIndex(s => s.id === next.id);
+
+    if(index !== -1){
+      playSong(index);
+    }
+
+    return;
+  }
+
+  // NORMAL FLOW
+  currentIndex = (currentIndex + 1) % currentList.length;
+  playSong(currentIndex);
+}
+
+// Previous
+function prevSong(){
+  currentIndex = (currentIndex - 1 + songs.length) % songs.length;
+  playSong(currentIndex);
+}
+function toggleFavorite(i){
+  let id = songs[i].id;
+
+  if(favorites.includes(id)){
+    favorites = favorites.filter(f => f !== id);
+  } else {
+    favorites.push(id);
+  }
+  localStorage.setItem("favorites", JSON.stringify(favorites));
+
+  render(); // refresh UI
+  
+}
+function createPlaylist(){
+  let name = prompt("Enter playlist name:");
+
+  if(!name) return;
+
+  let newPlaylist = {
+    name: name,
+    songs: []
+  };
+
+  playlists.push(newPlaylist);
+
+  localStorage.setItem("playlists", JSON.stringify(playlists));
+
+  renderPlaylists();
+}
+function renderPlaylists(){
+  let container = document.getElementById("playlistContainer");
+  container.innerHTML = "";
+
+  if(playlists.length === 0){
+    container.innerHTML = `<p style="color:#888;font-size:12px;">No playlists yet</p>`;
+    return;
+  }
+
+  playlists.forEach((p, index)=>{
+    let div = document.createElement("div");
+
+    div.innerHTML = `
+  <span class="playlist-name" onclick="openPlaylist(${index})">
+    ${p.name}
+  </span>
+
+  <button class="delete-btn" onclick="deletePlaylist(${index}, event)">
+    🗑
+  </button>
+`;
+
+    div.className = "playlist-item";
+
+    container.appendChild(div);
+  });
+}
+function addToPlaylist(i){
+  if(currentPlaylist === null){
+    alert("Open a playlist first!");
+    return;
+  }
+
+  let song = songs[i];
+
+  playlists[currentPlaylist].songs.push(song);
+
+  localStorage.setItem("playlists", JSON.stringify(playlists));
+
+  alert("Added to playlist!");
+}
+function openPlaylist(index){
+  currentPlaylist = index;
+
+  let list = playlists[index].songs;
+  currentList = list;
+
+  // Show songs section
+  document.getElementById("playlist").style.display = "block";
+
+  // Hide library section
+  document.getElementById("librarySection").style.display = "none";
+
+  // Change title
+  document.getElementById("playlistTitle").innerText = playlists[index].name;
+
+  // Render songs
+  renderFiltered(list);
+}
+function updateUI(){
+
+  let song = currentSong || songs[currentIndex];
+  document.getElementById("playerCover").src =
+  getCover(song);
+
+  // MAIN PLAYER
+  document.getElementById("nowPlaying").innerText =
+    song?.title || "No song";
+
+  document.querySelector(".artist").innerText =
+    song?.artist || "Unknown";
+
+  //  QUEUE PANEL
+  document.getElementById("qTitle").innerText =
+    song?.title || "No song";
+
+  document.getElementById("qArtist").innerText =
+    song?.artist || "Unknown";
+}
+function setVolume(val){
+  audio.volume = val;
+}
+// Progress
+audio.ontimeupdate = ()=>{
+  let progress = document.getElementById("progress");
+  progress.value = (audio.currentTime / audio.duration) * 100 || 0;
+
+  document.getElementById("currentTime").innerText =
+    formatTime(audio.currentTime);
+
+  document.getElementById("totalTime").innerText =
+    formatTime(audio.duration || 0);
+};
+
+// Seek
+function seekSong(val){
+  audio.currentTime = (val/100)*audio.duration;
+}
+loadSongs();
+renderPlaylists();
+
+
+function showSearch(){
+  currentPlaylist = null; 
+
+  document.getElementById("searchInput").focus();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  setActive(1);
+}
+
+function showFavorites(){
+  let favSongs = songs.filter(s => favorites.includes(s.id));
+  renderFiltered(favSongs);
+  setActive(2);
+}
+function setActive(index){
+  let btns = document.querySelectorAll(".nav-btn");
+  btns.forEach(b => b.classList.remove("active"));
+  btns[index].classList.add("active");
+}
+function openPlaylistMenu(i){
+  console.log("Opening menu for:", i);
+  selectedSongIndex = i;
+
+  let modal = document.getElementById("playlistModal");
+  let list = document.getElementById("playlistList");
+
+  list.innerHTML = "";
+
+  let favBtn = document.getElementById("favBtn");
+
+  if(favorites.includes(songs[i].id)){
+    favBtn.innerText = "💔 Remove from Favorites";
+  } else {
+    favBtn.innerText = "❤️ Add to Favorites";
+  }
+
+  // playlist buttons
+  playlists.forEach((p, index)=>{
+    let btn = document.createElement("button");
+    btn.innerText = p.name;
+
+    btn.onclick = () => {
+      playlists[index].songs.push(songs[i]);
+      localStorage.setItem("playlists", JSON.stringify(playlists));
+      closeModal();
+      renderPlaylists();
+    };
+
+    list.appendChild(btn);
+  });
+
+  modal.style.display = "flex";
+}
+function createPlaylistFromMenu(){
+  let name = prompt("Enter playlist name:");
+  if(!name) return;
+
+  let newPlaylist = { name, songs: [] };
+
+  playlists.push(newPlaylist);
+
+  // auto add selected song
+  newPlaylist.songs.push(songs[selectedSongIndex]);
+
+  localStorage.setItem("playlists", JSON.stringify(playlists));
+
+  closeModal();
+  renderPlaylists();
+
+  alert("Playlist created & song added!");
+}
+function addToFavoritesFromMenu(){
+  let id = songs[selectedSongIndex].id;
+
+  if(favorites.includes(id)){
+    favorites = favorites.filter(f => f !== id);
+  } else {
+    favorites.push(id);
+  }
+
+  localStorage.setItem("favorites", JSON.stringify(favorites));
+
+  closeModal();
+  render(); // update UI
+
+  alert("Updated favorites!");
+}
+function addToQueueFromMenu(){
+
+  let song = songs[selectedSongIndex];
+
+  queue.push(song);
+
+  closeModal();
+  renderQueueUI();
+}
+
+function openQueueMenu(event, index){
+  event.stopPropagation();
+
+  selectedQueueIndex = index;
+
+  let menu = document.getElementById("queueMenu");
+  let panel = document.getElementById("queuePanel");
+
+  let rect = event.target.getBoundingClientRect();
+  let panelRect = panel.getBoundingClientRect();
+
+  menu.style.display = "flex";
+
+
+  menu.style.top = (rect.top - panelRect.top + panel.scrollTop) + "px";
+
+  menu.style.left = (rect.right - panelRect.left - 150) + "px";
+}
+function playNextFromMenu(){
+
+  let song;
+
+  //if clicked item is inside queue
+  if(selectedQueueIndex < queue.length){
+    song = queue.splice(selectedQueueIndex, 1)[0];
+  }
+  else{
+    //clicked from default songs
+    let index = selectedQueueIndex;
+    song = songs[index];
+  }
+
+  // remove duplicate if already exists
+  queue = queue.filter(q => q.id !== song.id);
+
+  // add to front
+  queue.unshift(song);
+
+  renderQueueUI();
+  closeQueueMenu();
+}
+function removeFromQueueMenu(){
+
+  // Only remove if it's from queue
+  if(selectedQueueIndex < queue.length){
+    queue.splice(selectedQueueIndex, 1);
+  }
+
+  renderQueueUI();
+  closeQueueMenu();
+}
+
+function closeModal(){
+  document.getElementById("playlistModal").style.display = "none";
+}function closeQueueMenu(){
+  let menu = document.getElementById("queueMenu");
+  if(menu){
+    menu.style.display = "none";
+  }
+}
+
+// CLICK OUTSIDE TO CLOSE MENU
+window.addEventListener("click", function(e){
+  let menu = document.getElementById("queueMenu");
+
+  if(menu && !menu.contains(e.target)){
+    closeQueueMenu();
+  }
+});
+
+// CLICK OUTSIDE TO CLOSE
+window.onclick = function(e){
+  let modal = document.getElementById("playlistModal");
+
+  if(e.target === modal){
+    closeModal();
+  }
+};
+function removeFromPlaylist(i){
+
+  if(currentPlaylist === null){
+    alert("No playlist selected");
+    return;
+  }
+
+  // remove that song from selected playlist
+  playlists[currentPlaylist].songs.splice(i, 1);
+
+  // save
+  localStorage.setItem("playlists", JSON.stringify(playlists));
+
+  openPlaylist(currentPlaylist);
+}
+function removeFromQueue(event, i){
+  event.stopPropagation(); // 🔥 THIS FIXES IT
+
+  queue.splice(i, 1);
+  renderQueueUI();
+}
+
+function addQueueSongToPlaylist(){
+
+  let song;
+
+  // from queue
+  if(selectedQueueIndex < queue.length){
+    song = queue[selectedQueueIndex];
+  }
+  else{
+    // from normal list
+    song = songs[selectedQueueIndex];
+  }
+
+  // convert to real index
+  let realIndex = songs.findIndex(s => s.id === song.id);
+
+  selectedSongIndex = realIndex;
+
+  openPlaylistMenu(realIndex);
+
+  closeQueueMenu();
+}
+function filterSongs(){
+
+  let query = document.getElementById("searchInput").value.toLowerCase();
+
+  if(query === ""){
+    render();
+    return;
+  }
+
+  let filteredSongs = songs.filter(song =>
+    song.title.toLowerCase().includes(query) ||
+    song.artist.toLowerCase().includes(query)
+  );
+
+  renderFilteredSongs(filteredSongs);
+}
+function renderFilteredSongs(list){
+
+  let container = document.getElementById("playlist");
+  container.innerHTML = "";
+
+  // 🔥 IMPORTANT
+  currentList = list;
+
+  list.forEach((song, i) => {
+
+    container.innerHTML += `
+      <div class="song" 
+           onclick="event.stopPropagation(); playSong(${i})"
+           style="display:flex; align-items:center; gap:10px;">
+
+        <img src="${getCover(song)}"
+             onerror="this.src='images/logo.png'"
+             style="width:40px;height:40px;border-radius:6px;object-fit:cover;">
+
+        <span style="color:${favorites.includes(song.id) ? 'hotpink' : '#4cc9f0'}">
+          ${song.title}
+        </span>
+
+        <button onclick="event.stopPropagation(); openPlaylistMenu(${i})">
+          ➕
+        </button>
+      </div>
+    `;
+  });
+}
+function showLibrary(){
+  document.getElementById("playlistTitle").innerText = "Library";
+
+  // Hide songs
+  document.getElementById("playlist").style.display = "none";
+
+  // Hide cards
+  let cards = document.getElementById("homeCards");
+  if(cards) cards.style.display = "none";
+
+  // Show library
+  document.getElementById("librarySection").style.display = "block";
+
+  renderLibrary();
+  setActive(3);
+}
+function openLikedPlaylist(){
+
+  let likedSongs = songs.filter(s => favorites.includes(s.id));
+
+  currentPlaylist = "liked";
+  currentList = likedSongs;
+
+  // switch view
+  document.getElementById("playlist").style.display = "block";
+  document.getElementById("librarySection").style.display = "none";
+
+  // title
+  document.getElementById("playlistTitle").innerText = "❤️ Liked Songs";
+
+  // render songs
+  renderFiltered(likedSongs);
+}
+
+</script>
+<div id="queuePanel" class="queue-panel">
+  <div class="queue-header">
+    <span>Queue</span>
+    <button onclick="toggleQueue()">✖</button>
+  </div>
+  <div class="now-playing">
+    <h3>Now playing</h3>
+   <div class="now-card">
+  <div class="text">
+    <div id="qTitle">No song</div>
+    <div id="qArtist">Unknown</div>
+  </div>
+</div>
+  <div class="next-list">
+    <h3>Next</h3>
+    <ul id="queueListUI"></ul>
+  </div>
+</div>
+<div id="playlistModal" class="modal">
+  <div class="modal-content">
+    <h3>Select Option</h3>
+    <button id="favBtn" onclick="addToFavoritesFromMenu()"></button>
+    <button onclick="addToQueueFromMenu()">📥 Add to Queue</button>
+    <div id="playlistList"></div>
+    <button onclick="createPlaylistFromMenu()">➕ Create New Playlist</button>
+    <button onclick="closeModal()">Close</button>
+  </div>
+</div>
+<div id="queueMenu" class="queue-menu">
+  <button onclick="playNextFromMenu()">▶ Play Next</button>
+  <button onclick="addQueueSongToPlaylist()">📁 Add to Playlist</button>
+</div>
+</body>
+</html>
